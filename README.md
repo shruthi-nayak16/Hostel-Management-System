@@ -41,14 +41,14 @@ Base URL: `/api/v1/hostel-students`
 ### Sample POST JSON
 ```json
 {
-  "studentName": "Ananya Rao",
-  "roomNumber": "A-101",
-  "admissionDate": "2026-06-15",
-  "totalFees": 50000,
+  "studentName": "kavya",
+  "roomNumber": "A-102",
+  "admissionDate": "2026-05-26",
+  "totalFees": 65000,
   "feesPaid": 30000
 }
 ```
-The API calculates `pendingFees` as `20000`; clients do not send pendingFees.
+The API calculates `pendingFees` as `35000`; clients do not send pendingFees.
 
 ## Project structure
 - `controller`: REST API endpoints
