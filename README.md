@@ -12,7 +12,7 @@ A Spring Boot + Spring Data JPA + H2 + HTML/Bootstrap/JavaScript mini project.
 2. Open a terminal inside `HostelManagementSystem`.
 3. Run: `mvn spring-boot:run`
 4. Open: http://localhost:8080
-5. The H2 console is at http://localhost:8080/h2-console
+
    - JDBC URL: `jdbc:h2:file:./data/hosteldb`
    - User: `sa`
    - Password: leave blank
