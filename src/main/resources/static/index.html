@@ -1,0 +1,537 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hostel Management System</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6fb;
+        }
+
+        .card {
+            border: 0;
+            box-shadow: 0 2px 12px #0000000d;
+        }
+
+        .table thead {
+            background: #eaf0ff;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-dark bg-primary">
+    <div class="container">
+        <span class="navbar-brand">Hostel Management System</span>
+    </div>
+</nav>
+
+<main class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h3>Hostel Residents</h3>
+            <p class="text-muted mb-0">Add, update and view hostel student records</p>
+        </div>
+        <button class="btn btn-primary" onclick="openForm()">+ Add Student</button>
+    </div>
+
+    <div id="alertBox"></div>
+
+    <!-- REPORTS -->
+    <div class="card p-3 mb-3">
+        <h5>Reports</h5>
+
+        <div class="row g-2 align-items-end">
+
+            <div class="col-md-3">
+                <label class="form-label">Student ID</label>
+                <input type="number" id="studentIdFilter" class="form-control"
+                       placeholder="Enter student ID" min="1">
+            </div>
+
+            <div class="col-md-2">
+                <button class="btn btn-outline-primary w-100" onclick="reportStudent()">
+                    Check ID
+                </button>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Room number</label>
+                <input id="roomFilter" class="form-control" placeholder="e.g. A-101">
+            </div>
+
+            <div class="col-md-2">
+                <button class="btn btn-outline-primary w-100" onclick="reportRoom()">
+                    Room occupants
+                </button>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Start date</label>
+                <input id="startDate" type="date" class="form-control">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">End date</label>
+                <input id="endDate" type="date" class="form-control">
+            </div>
+
+            <div class="col-md-2">
+                <button class="btn btn-outline-primary w-100" onclick="reportAdmissions()">
+                    Admissions
+                </button>
+            </div>
+
+            <div class="col-md-3">
+                <button class="btn btn-warning" onclick="reportPending()">
+                    Pending fee defaulters
+                </button>
+            </div>
+
+            <div class="col-md-2">
+                <button class="btn btn-secondary" onclick="loadStudents()">
+                    Show all
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- STUDENT TABLE -->
+    <div class="card p-3">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Room</th>
+                        <th>Admission</th>
+                        <th>Total fee</th>
+                        <th>Paid</th>
+                        <th>Pending</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="studentRows"></tbody>
+
+            </table>
+        </div>
+    </div>
+
+</main>
+
+<!-- ADD / EDIT STUDENT MODAL -->
+<div class="modal fade" id="studentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <form id="studentForm">
+
+                <div class="modal-header">
+                    <h5 id="modalTitle" class="modal-title">Add Student</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <input id="studentId" type="hidden">
+
+                    <label class="form-label">Student name</label>
+                    <input
+                        id="studentName"
+                        type="text"
+                        class="form-control mb-2"
+                        placeholder="Enter student name"
+                        pattern="[A-Za-z ]+"
+                        title="Only alphabets and spaces are allowed"
+                        onkeydown="blockInvalidNameKeys(event)"
+                        onpaste="pasteValidName(event)"
+                        oninput="this.value=this.value.replace(/[^A-Za-z ]/g,'')"
+                        required
+                    >
+
+                    <label class="form-label">Room number</label>
+                    <input id="roomNumber" class="form-control mb-2"
+                           placeholder="A-101" required>
+
+                    <label class="form-label">Admission date</label>
+                    <input id="admissionDate" type="date"
+                           class="form-control mb-2" required>
+
+                    <label class="form-label">Total fees (₹)</label>
+                    <input id="totalFees" type="number" min="0" step="0.01"
+                           class="form-control mb-2" required>
+
+                    <label class="form-label">Fees paid (₹)</label>
+                    <input id="feesPaid" type="number" min="0" step="0.01"
+                           class="form-control mb-2" required>
+
+                    <div class="alert alert-info mb-0">
+                        Pending fees: ₹<strong id="pendingPreview">0.00</strong>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary"
+                            data-bs-dismiss="modal">Cancel</button>
+
+                    <button class="btn btn-primary">Save</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+const API = '/api/v1/hostel-students';
+
+const modal = new bootstrap.Modal(document.getElementById('studentModal'));
+
+const el = id => document.getElementById(id);
+
+
+// BLOCK NUMBERS AND SPECIAL CHARACTERS WHILE TYPING
+function blockInvalidNameKeys(event) {
+
+    // Allow backspace, delete, arrows, tab, enter and shortcuts
+    if (
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        event.key.length !== 1
+    ) {
+        return;
+    }
+
+    // Allow only English alphabets and spaces
+    if (!/^[A-Za-z ]$/.test(event.key)) {
+        event.preventDefault();
+    }
+}
+
+
+// ALLOW ONLY ALPHABETS WHEN PASTING
+function pasteValidName(event) {
+
+    event.preventDefault();
+
+    const pastedText = (event.clipboardData || window.clipboardData)
+        .getData('text');
+
+    const validText = pastedText.replace(/[^A-Za-z ]/g, '');
+
+    const input = event.target;
+
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+
+    input.setRangeText(validText, start, end, 'end');
+
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+
+function alertMsg(msg, type = 'success') {
+
+    el('alertBox').innerHTML = `
+        <div class="alert alert-${type} alert-dismissible">
+            ${msg}
+            <button class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    `;
+}
+
+
+function money(value) {
+    return Number(value).toFixed(2);
+}
+
+
+async function request(url, options = {}) {
+
+    const response = await fetch(url, {
+        headers: { 'Content-Type': 'application/json' },
+        ...options
+    });
+
+    if (!response.ok) {
+        const message = await response.text();
+        throw new Error(message || response.statusText);
+    }
+
+    if (response.status === 204) {
+        return null;
+    }
+
+    return response.json();
+}
+
+
+// DISPLAY STUDENT RECORDS
+async function showRows(url = API) {
+
+    try {
+
+        const result = await request(url);
+
+        // Also supports displaying one student record
+        const data = Array.isArray(result) ? result : (result ? [result] : []);
+
+        el('studentRows').innerHTML = data.map(s => `
+
+            <tr>
+                <td>${s.studentId}</td>
+                <td>${esc(s.studentName)}</td>
+                <td>${esc(s.roomNumber)}</td>
+                <td>${s.admissionDate}</td>
+                <td>₹${money(s.totalFees)}</td>
+                <td>₹${money(s.feesPaid)}</td>
+
+                <td>
+                    <strong class="${s.pendingFees > 0 ? 'text-danger' : 'text-success'}">
+                        ₹${money(s.pendingFees)}
+                    </strong>
+                </td>
+
+                <td>
+                    <button class="btn btn-sm btn-outline-primary me-1"
+                        onclick="editStudent(${s.studentId})">
+                        Edit
+                    </button>
+
+                    <button class="btn btn-sm btn-outline-danger"
+                        onclick="deleteStudent(${s.studentId})">
+                        Delete
+                    </button>
+                </td>
+            </tr>
+
+        `).join('') || `
+            <tr>
+                <td colspan="8" class="text-center text-muted">
+                    No records found
+                </td>
+            </tr>
+        `;
+
+    } catch (error) {
+        alertMsg(error.message, 'danger');
+    }
+}
+
+
+function esc(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    }[character]));
+}
+
+
+// OPEN ADD STUDENT FORM
+function openForm() {
+
+    el('studentForm').reset();
+    el('studentId').value = '';
+
+    el('modalTitle').textContent = 'Add Student';
+
+    preview();
+
+    modal.show();
+}
+
+
+// CALCULATE PENDING FEES
+function preview() {
+
+    const total = Number(el('totalFees').value) || 0;
+    const paid = Number(el('feesPaid').value) || 0;
+
+    el('pendingPreview').textContent =
+        money(Math.max(0, total - paid));
+}
+
+
+el('totalFees').addEventListener('input', preview);
+el('feesPaid').addEventListener('input', preview);
+
+
+// EDIT STUDENT
+async function editStudent(id) {
+
+    try {
+
+        const s = await request(`${API}/${id}`);
+
+        el('studentId').value = s.studentId;
+        el('studentName').value = s.studentName;
+        el('roomNumber').value = s.roomNumber;
+        el('admissionDate').value = s.admissionDate;
+        el('totalFees').value = s.totalFees;
+        el('feesPaid').value = s.feesPaid;
+
+        el('modalTitle').textContent = 'Edit Student';
+
+        preview();
+
+        modal.show();
+
+    } catch (error) {
+        alertMsg(error.message, 'danger');
+    }
+}
+
+
+// SAVE STUDENT
+el('studentForm').addEventListener('submit', async event => {
+
+    event.preventDefault();
+
+    const id = el('studentId').value;
+
+    const body = {
+        studentName: el('studentName').value.trim(),
+        roomNumber: el('roomNumber').value,
+        admissionDate: el('admissionDate').value,
+        totalFees: Number(el('totalFees').value),
+        feesPaid: Number(el('feesPaid').value)
+    };
+
+    // Final validation before sending to backend
+    if (!/^[A-Za-z ]+$/.test(body.studentName)) {
+        alertMsg('Student name must contain only alphabets and spaces.', 'danger');
+        return;
+    }
+
+    try {
+
+        await request(
+            id ? `${API}/${id}` : API,
+            {
+                method: id ? 'PUT' : 'POST',
+                body: JSON.stringify(body)
+            }
+        );
+
+        modal.hide();
+
+        alertMsg('Student record saved successfully');
+
+        loadStudents();
+
+    } catch (error) {
+        alertMsg(error.message, 'danger');
+    }
+
+});
+
+
+// DELETE STUDENT
+async function deleteStudent(id) {
+
+    if (!confirm('Delete this student record?')) {
+        return;
+    }
+
+    try {
+
+        await request(`${API}/${id}`, {
+            method: 'DELETE'
+        });
+
+        alertMsg('Student deleted');
+
+        loadStudents();
+
+    } catch (error) {
+        alertMsg(error.message, 'danger');
+    }
+}
+
+
+// SHOW ALL STUDENTS
+function loadStudents() {
+    showRows();
+}
+
+
+// CHECK STUDENT BY ID
+function reportStudent() {
+
+    const id = el('studentIdFilter').value.trim();
+
+    if (!id || Number(id) < 1) {
+        alertMsg('Enter a valid student ID', 'warning');
+        return;
+    }
+
+    showRows(`${API}/${encodeURIComponent(id)}`);
+}
+
+
+// PENDING FEE REPORT
+function reportPending() {
+    showRows(`${API}/reports/pending-fees`);
+}
+
+
+// ROOM OCCUPANTS REPORT
+function reportRoom() {
+
+    const room = el('roomFilter').value.trim();
+
+    if (!room) {
+        alertMsg('Enter a room number', 'warning');
+        return;
+    }
+
+    showRows(`${API}/reports/room?roomNo=${encodeURIComponent(room)}`);
+}
+
+
+// ADMISSION DATE REPORT
+function reportAdmissions() {
+
+    const start = el('startDate').value;
+    const end = el('endDate').value;
+
+    if (!start || !end) {
+        alertMsg('Choose both dates', 'warning');
+        return;
+    }
+
+    if (start > end) {
+        alertMsg('Start date cannot be after end date', 'warning');
+        return;
+    }
+
+    showRows(`${API}/reports/admissions?start=${start}&end=${end}`);
+}
+
+
+// LOAD RECORDS WHEN PAGE OPENS
+loadStudents();
+
+</script>
+
+</body>
+</html>
