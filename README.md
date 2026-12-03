@@ -72,3 +72,8 @@ Technology	Purpose
 -Fetch API	Communicates with the backend
 
 -REST API	Sends and receives student data
+
+
+
+
+report 1.png
