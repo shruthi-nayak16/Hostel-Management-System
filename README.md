@@ -58,7 +58,7 @@ The API calculates `pendingFees` as `35000`; clients do not send pendingFees.
 - `dto`: validated request object
 - `static/index.html`: Bootstrap frontend
 
-- Technologies used
+## Technologies used
 Technology	Purpose
 HTML	Creates the webpage structure
 CSS	Adds styling and design
