@@ -57,3 +57,12 @@ The API calculates `pendingFees` as `35000`; clients do not send pendingFees.
 - `entity`: database entity
 - `dto`: validated request object
 - `static/index.html`: Bootstrap frontend
+
+- Technologies used
+Technology	Purpose
+HTML	Creates the webpage structure
+CSS	Adds styling and design
+Bootstrap 5	Creates responsive layouts, tables, buttons and forms
+JavaScript	Handles user actions and calculations
+Fetch API	Communicates with the backend
+REST API	Sends and receives student data
