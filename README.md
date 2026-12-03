@@ -59,7 +59,7 @@ The API calculates `pendingFees` as `35000`; clients do not send pendingFees.
 - `static/index.html`: Bootstrap frontend
 
 ## Technologies used
--Technology	Purpose
+Technology	Purpose
 
 -HTML	Creates the webpage structure
 
