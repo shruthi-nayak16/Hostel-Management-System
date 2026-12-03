@@ -74,6 +74,29 @@ Technology	Purpose
 -REST API	Sends and receives student data
 
 
+## Project Screenshots
 
+### 1. Hostel Management System
+![Hostel Management System](HOSPITAL%20MANAGEMENT%20SYSTEM/hostel%20management%20system.png)
 
-report 1.png
+### 2. Add Hostel Details
+![Add](HOSPITAL%20MANAGEMENT%20SYSTEM/Add.png)
+
+### 3. Update Hostel Details
+![Update](HOSPITAL%20MANAGEMENT%20SYSTEM/Update.png)
+
+### 4. Report 1
+![Report 1](HOSPITAL%20MANAGEMENT%20SYSTEM/report%201.png)
+
+### 5. Report 2
+![Report 2](HOSPITAL%20MANAGEMENT%20SYSTEM/report%202.png)
+
+### 6. Report 3
+![Report 3](HOSPITAL%20MANAGEMENT%20SYSTEM/report%203.png)
+
+### 7. Report 4
+![Report 4](HOSPITAL%20MANAGEMENT%20SYSTEM/report%204.png)
+
+### 8. Update and Delete
+![Update and Delete](HOSPITAL%20MANAGEMENT%20SYSTEM/update%20and%20delete.png)
+
